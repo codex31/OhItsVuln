@@ -1,5 +1,10 @@
 # Oh Its Vuln
 
+![version](https://img.shields.io/badge/version-0.3.3-blue)
+![python](https://img.shields.io/badge/python-3.11%2B-blue)
+![semver](https://img.shields.io/badge/semver-2.0.0-green)
+![dependencies](https://img.shields.io/badge/dependencies-none-lightgrey)
+
 Offensive security automation framework. Python 3.14, standard library only.
 
 ## Layout

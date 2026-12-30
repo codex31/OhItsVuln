@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-30
+
+### Changed
+- README: added status badges (version, Python, semver, dependencies).
+
 ## [0.3.2] - 2026-12-30
 
 ### Fixed
