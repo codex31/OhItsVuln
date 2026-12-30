@@ -3,6 +3,7 @@ import argparse
 import sys
 from ohitsvuln import __version__
 from ohitsvuln.banner import print_banner
+from ohitsvuln.config import default_workers, load_dotenv
 from ohitsvuln.core.context import RunContext
 from ohitsvuln.core.engine import Engine
 from ohitsvuln.core.registry import REGISTRY
@@ -67,6 +68,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_dotenv()
     _load_builtins()
     print_banner()
     parser = argparse.ArgumentParser(prog="ohitsvuln", description="OhItsVuln framework")
@@ -79,7 +81,12 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("target", help="target URL or host")
     run.add_argument("--module", help="module to run (omit to run all modules)")
     run.add_argument("--format", choices=["simple", "json", "markdown"], default="simple")
-    run.add_argument("--workers", type=int, default=4, help="parallel module workers (default: 4)")
+    run.add_argument(
+        "--workers",
+        type=int,
+        default=default_workers(),
+        help="parallel module workers (default: OHITSVULN_WORKERS or 3)",
+    )
     run.add_argument("--output", help="write report to file")
     run.set_defaults(func=_cmd_run)
 

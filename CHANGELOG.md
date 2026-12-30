@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-30
+
+### Added
+- `.env` support via `ohitsvuln.config.load_dotenv`; `OHITSVULN_WORKERS` sets the default `--workers` value.
+- Default worker count is now 3 (CLI flag still overrides).
+
 ## [0.7.0] - 2026-12-30
 
 ### Added
