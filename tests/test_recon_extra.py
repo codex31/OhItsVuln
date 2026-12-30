@@ -155,3 +155,29 @@ def test_subdomains_returns_findings_without_network():
     findings = subdomains.run(_ctx("http://base.invalid", words="www", timeout=1))
     # A subdomain of an unresolvable base must report the empty case instead of raising.
     assert findings[0].title == "no subdomains resolved"
+
+
+def test_passive_dns_flags_non_cloudflare_origin(monkeypatch):
+    from ohitsvuln.modules.recon import passive_dns as pd
+
+    monkeypatch.setattr(pd, "_hackertarget", lambda host: {"b.example.com"})
+    monkeypatch.setattr(pd, "_subdomain_center", lambda host: {"a.example.com"})
+    monkeypatch.setattr(pd, "_rapiddns", lambda host: set())
+    monkeypatch.setattr(pd, "_resolve", lambda name: {"104.16.1.1"} if name.startswith("a.") else {"203.0.113.5"})
+
+    findings = pd.PassiveDns().run(_ctx("https://example.com"))
+    titles = [f.title for f in findings]
+    assert "possible origin ip: 203.0.113.5" in titles
+    assert not any("104.16.1.1" in t for t in titles)
+
+
+def test_passive_dns_reports_all_cloudflare(monkeypatch):
+    from ohitsvuln.modules.recon import passive_dns as pd
+
+    monkeypatch.setattr(pd, "_hackertarget", lambda host: {"a.example.com"})
+    monkeypatch.setattr(pd, "_subdomain_center", lambda host: set())
+    monkeypatch.setattr(pd, "_rapiddns", lambda host: set())
+    monkeypatch.setattr(pd, "_resolve", lambda name: {"104.16.1.1"})
+
+    findings = pd.PassiveDns().run(_ctx("https://example.com"))
+    assert findings[-1].title == "no non-cloudflare origin ip found"

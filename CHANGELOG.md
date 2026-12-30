@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-30
+
+### Added
+- `recon.passive_dns`: queries HackerTarget, subdomain.center and RapidDNS for known subdomains, resolves them in parallel, and flags addresses outside Cloudflare's published ranges as possible origin IPs (MEDIUM).
+
 ## [0.6.0] - 2026-12-30
 
 ### Added

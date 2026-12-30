@@ -19,6 +19,7 @@ BUILTINS = [
     "ohitsvuln.modules.recon.paths",
     "ohitsvuln.modules.recon.tls",
     "ohitsvuln.modules.recon.subdomains",
+    "ohitsvuln.modules.recon.passive_dns",
 ]
 
 
