@@ -1,6 +1,6 @@
 # OhItsVuln
 
-![version](https://img.shields.io/badge/version-0.3.5-blue)
+![version](https://img.shields.io/badge/version-0.3.6-blue)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![semver](https://img.shields.io/badge/semver-2.0.0-green)
 ![dependencies](https://img.shields.io/badge/dependencies-none-lightgrey)
@@ -26,8 +26,8 @@ PYTHONPATH=src python3 -m ohitsvuln --help
 ## Usage
 
 ```bash
-OhItsVuln modules
-OhItsVuln run http://127.0.0.1:8080 --module recon.http_headers
+ohitsvuln modules
+ohitsvuln run http://127.0.0.1:8080 --module recon.http_headers
 ```
 
 ## Tests

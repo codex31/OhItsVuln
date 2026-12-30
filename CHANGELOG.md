@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-30
+
+### Changed
+- CLI command usage is lowercase `ohitsvuln` again; brand display (`OhItsVuln --version`, docs) unchanged.
+
 ## [0.3.5] - 2026-12-30
 
 ### Changed
