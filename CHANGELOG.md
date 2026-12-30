@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-30
+
+### Fixed
+- `--scope` is required again: omitting it exits 2 instead of defaulting to the target host. `--authorized` stays removed.
+
 ## [0.3.7] - 2026-12-30
 
 ### Changed
