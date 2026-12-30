@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-30
+
+### Changed
+- Distribution name `OhItsVuln`, CLI script key `OhItsVuln`; README usage uses `OhItsVuln`.
+
 ## [0.3.4] - 2026-12-30
 
 ### Changed
