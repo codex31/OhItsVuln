@@ -35,12 +35,12 @@ def _cmd_modules(_args: argparse.Namespace) -> int:
     return 0
 
 
-def _progress(index: int, total: int, module) -> None:
+def _progress(done: int, total: int, module) -> None:
     width = 30
-    filled = int(width * (index + 1) / max(total, 1))
+    filled = int(width * done / max(total, 1))
     bar = "#" * filled + "-" * (width - filled)
-    print(f"\r[{bar}] {index + 1}/{total} {module.name:<32}", end="", file=sys.stderr, flush=True)
-    if index + 1 >= total:
+    print(f"\r[{bar}] {done}/{total} {module.name:<32}", end="", file=sys.stderr, flush=True)
+    if done >= total:
         print(file=sys.stderr)
 
 
@@ -50,7 +50,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         modules = [REGISTRY.get(args.module)]
     else:
         modules = REGISTRY.all()
-    result = Engine().run(modules, ctx, progress=_progress)
+    result = Engine().run(modules, ctx, progress=_progress, workers=args.workers)
     if args.format == "json":
         output = to_json(result)
     elif args.format == "markdown":
@@ -78,6 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("target", help="target URL or host")
     run.add_argument("--module", help="module to run (omit to run all modules)")
     run.add_argument("--format", choices=["simple", "json", "markdown"], default="simple")
+    run.add_argument("--workers", type=int, default=4, help="parallel module workers (default: 4)")
     run.add_argument("--output", help="write report to file")
     run.set_defaults(func=_cmd_run)
 

@@ -36,3 +36,24 @@ def test_engine_collects_findings_and_errors():
     assert [f.title for f in result.findings] == ["ok", "module error"]
     assert result.errors == ["test.boom: boom"]
 
+
+def test_engine_workers_run_parallel_and_keep_order():
+    import threading
+
+    gate = threading.Barrier(3, timeout=5)
+
+    class Wait(Module):
+        stage = "recon"
+        description = "waits for all three to start"
+
+        def __init__(self, name):
+            self.name = name
+
+        def run(self, ctx):
+            gate.wait()  # deadlocks if run sequentially
+            return [Finding(self.name, ctx.target, Severity.LOW, self.name)]
+
+    modules = [Wait(f"test.{c}") for c in "abc"]
+    result = Engine().run(modules, RunContext("https://example.com"), workers=3)
+    assert [f.title for f in result.findings] == ["test.a", "test.b", "test.c"]
+

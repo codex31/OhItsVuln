@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+### Added
+- `--workers N` (default 4): modules run in a thread pool; findings are emitted in module order after all workers finish.
+
 ## [0.5.0] - 2026-12-30
 
 ### Added

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 
 from ohitsvuln.core.finding import Finding, Severity
@@ -20,25 +21,53 @@ class Engine:
     def __init__(self, registry: Registry | None = None) -> None:
         self.registry = registry or REGISTRY
 
-    def run(self, modules: list[Module], ctx, progress=None) -> RunResult:
+    def _run_module(self, module: Module, ctx) -> tuple[list[Finding], list[str]]:
+        try:
+            return module.run(ctx), []
+        except Exception as exc:  # module crashes become findings
+            message = f"{module.name}: {exc}"
+            finding = Finding(
+                module=module.name,
+                target=ctx.target,
+                severity=Severity.INFO,
+                title="module error",
+                evidence=message,
+            )
+            return [finding], [message]
+
+    def run(self, modules: list[Module], ctx, progress=None, workers: int = 1) -> RunResult:
         started = time.monotonic()
         result = RunResult(target=ctx.target)
-        for index, module in enumerate(modules):
+        total = len(modules)
+        outcomes: list[tuple[list[Finding], list[str]] | None] = [None] * total
+
+        def record(index: int, module: Module, done: int) -> None:
             if progress is not None:
-                progress(index, len(modules), module)
-            try:
-                result.findings.extend(module.run(ctx))
-            except Exception as exc:  # module crashes become findings
-                message = f"{module.name}: {exc}"
-                result.errors.append(message)
-                result.findings.append(
-                    Finding(
-                        module=module.name,
-                        target=ctx.target,
-                        severity=Severity.INFO,
-                        title="module error",
-                        evidence=message,
-                    )
-                )
+                progress(done, total, module)
+
+        if workers <= 1 or total <= 1:
+            for index, module in enumerate(modules):
+                outcomes[index] = self._run_module(module, ctx)
+                record(index, module, index + 1)
+        else:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                futures = {
+                    pool.submit(self._run_module, module, ctx): (index, module)
+                    for index, module in enumerate(modules)
+                }
+                done = 0
+                for future in as_completed(futures):
+                    index, module = futures[future]
+                    outcomes[index] = future.result()
+                    done += 1
+                    record(index, module, done)
+
+        # Findings stay in the caller's module order regardless of finish order.
+        for outcome in outcomes:
+            if outcome is None:
+                continue
+            findings, errors = outcome
+            result.findings.extend(findings)
+            result.errors.extend(errors)
         result.duration_ms = int((time.monotonic() - started) * 1000)
         return result
