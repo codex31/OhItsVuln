@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-30
+
+### Changed
+- `--format simple`: findings are grouped one line per module (`Paths Recon: admin -> 403, login -> 403`) instead of one line per finding.
+
 ## [0.8.0] - 2026-12-30
 
 ### Added
