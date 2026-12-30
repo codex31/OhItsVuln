@@ -21,7 +21,6 @@ class HttpMethods(Module):
     description = "Probe OPTIONS/TRACE and report allowed methods"
 
     def run(self, ctx) -> list[Finding]:
-        ctx.authorize()
         findings: list[Finding] = []
         for method in PROBE_METHODS:
             request = urllib.request.Request(ctx.target, method=method)

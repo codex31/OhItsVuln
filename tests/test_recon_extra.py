@@ -9,7 +9,6 @@ from pathlib import Path
 
 from ohitsvuln.core.context import RunContext
 from ohitsvuln.core.finding import Severity
-from ohitsvuln.core.scope import Scope
 from ohitsvuln.modules.recon.http_methods import HttpMethods
 from ohitsvuln.modules.recon.paths import Paths
 from ohitsvuln.modules.recon.subdomains import Subdomains
@@ -19,8 +18,7 @@ from ohitsvuln.modules.recon.well_known import WellKnown
 
 
 def _ctx(target: str, **options) -> RunContext:
-    host = target.split("//")[-1].split("/")[0].split(":")[0]
-    return RunContext(target, scope=Scope([host]), options=options)
+    return RunContext(target, options=options)
 
 
 class _Handler(BaseHTTPRequestHandler):

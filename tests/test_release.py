@@ -8,7 +8,6 @@ from pathlib import Path
 from ohitsvuln import __version__
 from ohitsvuln.core.context import RunContext
 from ohitsvuln.core.finding import Severity
-from ohitsvuln.core.scope import Scope
 from ohitsvuln.modules.recon.http_headers import HttpHeaders
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,7 +36,7 @@ def test_http_headers_flags_missing():
     thread.start()
     try:
         target = f"http://127.0.0.1:{server.server_address[1]}"
-        ctx = RunContext(target, scope=Scope(["127.0.0.1"]))
+        ctx = RunContext(target)
         findings = HttpHeaders().run(ctx)
     finally:
         server.shutdown()

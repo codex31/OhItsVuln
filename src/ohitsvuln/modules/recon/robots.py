@@ -20,7 +20,6 @@ class Robots(Module):
     description = "Fetch /robots.txt and list disallowed paths"
 
     def run(self, ctx) -> list[Finding]:
-        ctx.authorize()
         url = urljoin(ctx.target if ctx.target.endswith("/") else ctx.target + "/", "robots.txt")
         try:
             with urllib.request.urlopen(url, timeout=10) as response:

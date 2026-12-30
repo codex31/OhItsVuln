@@ -6,7 +6,6 @@ from dataclasses import dataclass, field
 from ohitsvuln.core.finding import Finding, Severity
 from ohitsvuln.core.module import Module
 from ohitsvuln.core.registry import REGISTRY, Registry
-from ohitsvuln.core.scope import ScopeViolation
 
 
 @dataclass
@@ -26,11 +25,7 @@ class Engine:
         result = RunResult(target=ctx.target)
         for module in modules:
             try:
-                ctx.authorize()
                 result.findings.extend(module.run(ctx))
-            except ScopeViolation as exc:
-                # Scope denial aborts the whole run, not just one module.
-                raise exc
             except Exception as exc:  # module crashes become findings
                 message = f"{module.name}: {exc}"
                 result.errors.append(message)

@@ -1,6 +1,6 @@
 # OhItsVuln
 
-![version](https://img.shields.io/badge/version-0.3.8-blue)
+![version](https://img.shields.io/badge/version-0.3.9-blue)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![semver](https://img.shields.io/badge/semver-2.0.0-green)
 ![dependencies](https://img.shields.io/badge/dependencies-none-lightgrey)
@@ -46,4 +46,4 @@ pytest
 
 ## Authorization
 
-Use only against systems you own or have written permission to test. Modules refuse targets outside the declared scope.
+Use only against systems you own or have written permission to test. The tool enforces no scope allow-list; authorization is entirely your responsibility.

@@ -29,7 +29,6 @@ class TechFingerprint(Module):
     description = "Identify server stack from response headers and body markers"
 
     def run(self, ctx) -> list[Finding]:
-        ctx.authorize()
         findings: list[Finding] = []
         try:
             with urllib.request.urlopen(ctx.target, timeout=10) as response:

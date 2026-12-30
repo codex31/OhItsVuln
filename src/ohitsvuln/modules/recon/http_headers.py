@@ -21,7 +21,7 @@ class HttpHeaders(Module):
     description = "Fetch response headers and flag missing security headers"
 
     def run(self, ctx) -> list[Finding]:
-        host = ctx.authorize()
+        host = ctx.host
         request = urllib.request.Request(ctx.target, method="HEAD")
         with urllib.request.urlopen(request, timeout=10) as response:
             headers = {k.lower(): v for k, v in response.headers.items()}

@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-30
+
+### Removed
+- `--scope` / `--authorized` flags and `Scope`/`ScopeViolation` primitives. Authorization is documented as a README warning; the tool enforces no allow-list, matching common offsec tools.
+
 ## [0.3.8] - 2026-12-30
 
 ### Fixed

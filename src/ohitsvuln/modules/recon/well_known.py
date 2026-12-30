@@ -22,7 +22,6 @@ class WellKnown(Module):
     description = "Fetch security.txt and sitemap.xml for exposed metadata"
 
     def run(self, ctx) -> list[Finding]:
-        ctx.authorize()
         base = ctx.target if ctx.target.endswith("/") else ctx.target + "/"
         findings: list[Finding] = []
         for path in CANDIDATES:

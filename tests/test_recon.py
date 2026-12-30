@@ -7,15 +7,13 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from ohitsvuln.core.context import RunContext
-from ohitsvuln.core.scope import Scope
 from ohitsvuln.modules.recon.dns import Dns
 from ohitsvuln.modules.recon.robots import Robots
 from ohitsvuln.modules.recon.tcp_ports import TcpPorts
 
 
 def _ctx(target: str) -> RunContext:
-    host = target.split("//")[-1].split("/")[0].split(":")[0]
-    return RunContext(target, scope=Scope([host]))
+    return RunContext(target)
 
 
 def test_dns_resolves_localhost():

@@ -23,7 +23,6 @@ class Paths(Module):
     options = {"paths": "comma-separated override for DEFAULT_PATHS"}
 
     def run(self, ctx) -> list[Finding]:
-        ctx.authorize()
         base = ctx.target if ctx.target.endswith("/") else ctx.target + "/"
         raw = ctx.options.get("paths")
         paths = [p.strip() for p in raw.split(",") if p.strip()] if raw else list(DEFAULT_PATHS)

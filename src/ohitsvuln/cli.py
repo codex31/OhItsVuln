@@ -1,14 +1,11 @@
 from __future__ import annotations
 
 import argparse
-import sys
-from urllib.parse import urlparse
 
 from ohitsvuln import __version__
 from ohitsvuln.core.context import RunContext
 from ohitsvuln.core.engine import Engine
 from ohitsvuln.core.registry import REGISTRY
-from ohitsvuln.core.scope import Scope, ScopeViolation
 from ohitsvuln.reporting import to_json, to_markdown
 
 BUILTINS = [
@@ -39,21 +36,9 @@ def _cmd_modules(_args: argparse.Namespace) -> int:
 
 
 def _cmd_run(args: argparse.Namespace) -> int:
-    host = urlparse(args.target).hostname or args.target
-    hosts = [h.strip().lower() for h in (args.scope or "").split(",") if h.strip()]
-    if not hosts:
-        print(
-            f"Scope required: pass --scope {host} to confirm you are authorized to test it.",
-            file=sys.stderr,
-        )
-        return 2
-    ctx = RunContext(target=args.target, scope=Scope(hosts))
+    ctx = RunContext(target=args.target)
     module = REGISTRY.get(args.module)
-    try:
-        result = Engine().run([module], ctx)
-    except ScopeViolation as exc:
-        print(f"Scope violation: {exc}", file=sys.stderr)
-        return 2
+    result = Engine().run([module], ctx)
     output = to_json(result) if args.format == "json" else to_markdown(result)
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:
@@ -74,7 +59,6 @@ def main(argv: list[str] | None = None) -> int:
     run = sub.add_parser("run", help="run a module against a target")
     run.add_argument("target", help="target URL or host")
     run.add_argument("--module", required=True)
-    run.add_argument("--scope", default="", help="comma-separated authorized hosts (required)")
     run.add_argument("--format", choices=["json", "markdown"], default="json")
     run.add_argument("--output", help="write report to file")
     run.set_defaults(func=_cmd_run)
