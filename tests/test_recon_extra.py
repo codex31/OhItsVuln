@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import ssl
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 
 from ohitsvuln.core.context import RunContext
 from ohitsvuln.core.finding import Severity
@@ -126,6 +128,28 @@ def test_tls_handshake_failure_is_reported():
         server.shutdown()
         server.server_close()
     assert findings[0].title == "tls handshake failed"
+
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+def test_tls_reports_protocol_and_unverified_cert():
+    server = _serve(_Handler)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(FIXTURES / "cert.pem", FIXTURES / "key.pem")
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    try:
+        target = f"https://127.0.0.1:{server.server_address[1]}"
+        findings = Tls().run(_ctx(target))
+    finally:
+        server.shutdown()
+        server.server_close()
+    titles = [f.title for f in findings]
+    assert any(t.startswith("tls protocol:") for t in titles)
+    assert any(t.startswith("tls cipher:") for t in titles)
+    assert any(t.startswith("cert sha256:") for t in titles)
+    assert "certificate not verified" in titles
+    assert any(t.startswith("cert subject") for t in titles)
 
 
 def test_subdomains_returns_findings_without_network():

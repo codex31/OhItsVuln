@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-30
+
+### Fixed
+- `recon.tls` now verifies the certificate first, falls back to unverified handshake on `SSLCertVerificationError`, reports cipher, SHA-256 fingerprint, and decoded cert fields (subject/issuer/notAfter/SAN) via stdlib DER decode; flags unverified certificates as LOW.
+
 ## [0.3.0] - 2026-12-30
 
 ### Added
