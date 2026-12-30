@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-30
+
+### Fixed
+- Track `tests/fixtures/*.pem` so the local TLS test server can load its self-signed cert/key (previously ignored by `*.pem`).
+
 ## [0.3.1] - 2026-12-30
 
 ### Fixed
