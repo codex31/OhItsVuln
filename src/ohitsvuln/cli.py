@@ -37,8 +37,11 @@ def _cmd_modules(_args: argparse.Namespace) -> int:
 
 def _cmd_run(args: argparse.Namespace) -> int:
     ctx = RunContext(target=args.target)
-    module = REGISTRY.get(args.module)
-    result = Engine().run([module], ctx)
+    if args.module:
+        modules = [REGISTRY.get(args.module)]
+    else:
+        modules = REGISTRY.all()
+    result = Engine().run(modules, ctx)
     output = to_json(result) if args.format == "json" else to_markdown(result)
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:
@@ -58,7 +61,7 @@ def main(argv: list[str] | None = None) -> int:
 
     run = sub.add_parser("run", help="run a module against a target")
     run.add_argument("target", help="target URL or host")
-    run.add_argument("--module", required=True)
+    run.add_argument("--module", help="module to run (omit to run all modules)")
     run.add_argument("--format", choices=["json", "markdown"], default="json")
     run.add_argument("--output", help="write report to file")
     run.set_defaults(func=_cmd_run)

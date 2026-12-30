@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
+### Added
+- `run` without `--module` runs every registered module (auto mode).
+
 ## [0.3.9] - 2026-12-30
 
 ### Removed
