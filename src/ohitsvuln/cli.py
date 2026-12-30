@@ -16,6 +16,12 @@ BUILTINS = [
     "ohitsvuln.modules.recon.dns",
     "ohitsvuln.modules.recon.tcp_ports",
     "ohitsvuln.modules.recon.robots",
+    "ohitsvuln.modules.recon.tech_fingerprint",
+    "ohitsvuln.modules.recon.http_methods",
+    "ohitsvuln.modules.recon.well_known",
+    "ohitsvuln.modules.recon.paths",
+    "ohitsvuln.modules.recon.tls",
+    "ohitsvuln.modules.recon.subdomains",
 ]
 
 

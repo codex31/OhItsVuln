@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
+### Added
+- Recon phase completion: `recon.tech_fingerprint`, `recon.http_methods`, `recon.well_known`, `recon.paths`, `recon.tls`, `recon.subdomains`.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added
