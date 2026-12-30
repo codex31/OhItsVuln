@@ -16,13 +16,10 @@ def module_label(module_name: str) -> str:
 
 
 def to_simple(result: RunResult) -> str:
-    """One human line per module: `Paths Recon: admin -> 403, login -> 403`."""
-    grouped: dict[str, list[str]] = {}
-    for finding in result.findings:
-        grouped.setdefault(finding.module, []).append(finding.title)
+    """One human line per finding: `DNS Recon: resolved: 127.0.0.1`."""
     lines = [f"Target: {result.target}"]
-    for module, titles in grouped.items():
-        lines.append(f"{module_label(module)}: {', '.join(titles)}")
+    for finding in result.findings:
+        lines.append(f"{module_label(finding.module)}: {finding.title}")
     if result.errors:
         lines.append(f"Errors: {len(result.errors)}")
     return "\n".join(lines) + "\n"

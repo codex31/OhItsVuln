@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-30
+
+### Changed
+- Reverted grouped `--format simple`; output is one line per finding again.
+
 ## [0.8.1] - 2026-12-30
 
 ### Changed
