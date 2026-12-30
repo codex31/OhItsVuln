@@ -1,12 +1,12 @@
 from __future__ import annotations
-
 import argparse
-
+import sys
 from ohitsvuln import __version__
+from ohitsvuln.banner import print_banner
 from ohitsvuln.core.context import RunContext
 from ohitsvuln.core.engine import Engine
 from ohitsvuln.core.registry import REGISTRY
-from ohitsvuln.reporting import to_json, to_markdown
+from ohitsvuln.reporting import to_json, to_markdown, to_simple
 
 BUILTINS = [
     "ohitsvuln.modules.recon.http_headers",
@@ -35,14 +35,28 @@ def _cmd_modules(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _progress(index: int, total: int, module) -> None:
+    width = 30
+    filled = int(width * (index + 1) / max(total, 1))
+    bar = "#" * filled + "-" * (width - filled)
+    print(f"\r[{bar}] {index + 1}/{total} {module.name:<32}", end="", file=sys.stderr, flush=True)
+    if index + 1 >= total:
+        print(file=sys.stderr)
+
+
 def _cmd_run(args: argparse.Namespace) -> int:
     ctx = RunContext(target=args.target)
     if args.module:
         modules = [REGISTRY.get(args.module)]
     else:
         modules = REGISTRY.all()
-    result = Engine().run(modules, ctx)
-    output = to_json(result) if args.format == "json" else to_markdown(result)
+    result = Engine().run(modules, ctx, progress=_progress)
+    if args.format == "json":
+        output = to_json(result)
+    elif args.format == "markdown":
+        output = to_markdown(result)
+    else:
+        output = to_simple(result)
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:
             fh.write(output)
@@ -53,6 +67,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     _load_builtins()
+    print_banner()
     parser = argparse.ArgumentParser(prog="ohitsvuln", description="OhItsVuln framework")
     parser.add_argument("--version", action="version", version=f"OhItsVuln {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -62,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     run = sub.add_parser("run", help="run a module against a target")
     run.add_argument("target", help="target URL or host")
     run.add_argument("--module", help="module to run (omit to run all modules)")
-    run.add_argument("--format", choices=["json", "markdown"], default="json")
+    run.add_argument("--format", choices=["simple", "json", "markdown"], default="simple")
     run.add_argument("--output", help="write report to file")
     run.set_defaults(func=_cmd_run)
 

@@ -20,10 +20,12 @@ class Engine:
     def __init__(self, registry: Registry | None = None) -> None:
         self.registry = registry or REGISTRY
 
-    def run(self, modules: list[Module], ctx) -> RunResult:
+    def run(self, modules: list[Module], ctx, progress=None) -> RunResult:
         started = time.monotonic()
         result = RunResult(target=ctx.target)
-        for module in modules:
+        for index, module in enumerate(modules):
+            if progress is not None:
+                progress(index, len(modules), module)
             try:
                 result.findings.extend(module.run(ctx))
             except Exception as exc:  # module crashes become findings

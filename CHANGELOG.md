@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
+### Added
+- ASCII banner printed on startup; progress bar on stderr during module runs.
+- `--format simple` (new default): one line per finding, e.g. `DNS Recon: resolved: 127.0.0.1`.
+
 ## [0.4.0] - 2026-12-30
 
 ### Added
