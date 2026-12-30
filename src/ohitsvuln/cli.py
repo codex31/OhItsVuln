@@ -11,7 +11,12 @@ from ohitsvuln.core.registry import REGISTRY
 from ohitsvuln.core.scope import Scope, ScopeViolation
 from ohitsvuln.reporting import to_json, to_markdown
 
-BUILTINS = ["ohitsvuln.modules.recon.http_headers"]
+BUILTINS = [
+    "ohitsvuln.modules.recon.http_headers",
+    "ohitsvuln.modules.recon.dns",
+    "ohitsvuln.modules.recon.tcp_ports",
+    "ohitsvuln.modules.recon.robots",
+]
 
 
 def _load_builtins() -> None:
