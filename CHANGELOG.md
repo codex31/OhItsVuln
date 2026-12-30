@@ -1,9 +1,14 @@
 # Changelog
 
-All notable changes to Oh Its Vuln are documented here.
+All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.3.4] - 2026-12-30
+
+### Changed
+- Brand name corrected to `OhItsVuln` (CLI prog, --version, README, pyproject description, docstrings).
 
 ## [0.3.3] - 2026-12-30
 

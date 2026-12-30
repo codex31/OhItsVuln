@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ohitsvuln"
 dynamic = ["version"]
-description = "Oh Its Vuln - offensive security automation framework"
+description = "OhItsVuln - offensive security automation framework"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []

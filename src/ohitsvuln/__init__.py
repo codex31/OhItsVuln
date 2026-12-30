@@ -1,4 +1,4 @@
-"""Oh Its Vuln - offensive security automation framework."""
+"""OhItsVuln - offensive security automation framework."""
 
 from pathlib import Path
 

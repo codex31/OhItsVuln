@@ -65,8 +65,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     _load_builtins()
-    parser = argparse.ArgumentParser(prog="ohitsvuln", description="Oh Its Vuln framework")
-    parser.add_argument("--version", action="version", version=f"ohitsvuln {__version__}")
+    parser = argparse.ArgumentParser(prog="OhItsVuln", description="OhItsVuln framework")
+    parser.add_argument("--version", action="version", version=f"OhItsVuln {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("modules", help="list registered modules").set_defaults(func=_cmd_modules)
