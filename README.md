@@ -1,0 +1,44 @@
+# Oh Its Vuln
+
+Offensive security automation framework. Python 3.14, standard library only.
+
+## Layout
+
+`src/ohitsvuln/` holds the framework. Workflows are sequential stages: `recon`, `scan`, `exploit`, `post`.
+
+## Install
+
+```bash
+pip install -e .
+```
+
+Or run without install:
+
+```bash
+PYTHONPATH=src python3 -m ohitsvuln --help
+```
+
+## Usage
+
+```bash
+ohitsvuln modules
+ohitsvuln run http://127.0.0.1:8080 --module recon.http_headers
+```
+
+## Tests
+
+```bash
+pytest
+```
+
+## Versioning
+
+`VERSION` holds the current semantic version. Every change bumps it, updates `CHANGELOG.md`, and is committed. Tags mark releases (`vX.Y.Z`).
+
+- `feat` -> minor bump
+- `fix` / `chore` / `docs` -> patch bump
+- breaking change -> major bump (and `BREAKING CHANGE:` in the commit body)
+
+## Authorization
+
+Use only against systems you own or have written permission to test. Modules refuse targets outside the declared scope.

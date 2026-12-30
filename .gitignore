@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Runtime output
+runs/
+reports/
+*.log
+
+# Secrets
+.env
+*.pem
+*.key
