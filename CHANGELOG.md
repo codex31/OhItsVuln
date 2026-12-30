@@ -5,6 +5,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-30
+
+### Changed
+- Ignore local `WATCHDOG.yml` in `.gitignore`.
+- `run` no longer requires `--authorized`; `--scope` alone gates the run and defaults to the target host when omitted. `--authorized` flag removed.
+
 ## [0.3.6] - 2026-12-30
 
 ### Changed
