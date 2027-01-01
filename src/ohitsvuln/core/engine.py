@@ -18,6 +18,14 @@ class RunResult:
 
 
 class Engine:
+    """Runs modules over a shared RunContext.
+
+    Concurrency contract: with ``workers > 1`` every module receives the
+    SAME RunContext instance concurrently, so modules must treat it as
+    read-only (see ``RunContext``). Per-module state belongs on the module
+    instance, not the context.
+    """
+
     def __init__(self, registry: Registry | None = None) -> None:
         self.registry = registry or REGISTRY
 

@@ -4,6 +4,9 @@ All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+## [0.10.4] - 2027-01-01
+### Added
+- Concurrency contract for shared `RunContext`: modules treat it as read-only during parallel worker execution; per-module state belongs on the module instance. Documented on `RunContext` and `Engine`.
 ## [0.10.3] - 2027-01-01
 ### Fixed
 - `recon.http_methods`: TRACE echo detection checks for reflected request-line/headers (`trace /`, `trace http`, `host:`, `user-agent:`, `x-http-method-override`) instead of any non-empty body - a generic 200 response is no longer flagged as XST risk.
