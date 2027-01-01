@@ -21,9 +21,10 @@ class Engine:
     def __init__(self, registry: Registry | None = None) -> None:
         self.registry = registry or REGISTRY
 
-    def _run_module(self, module: Module, ctx) -> tuple[list[Finding], list[str]]:
+    def _run_module(self, module: Module, ctx) -> tuple[list[Finding], list[str], int]:
+        started = time.monotonic()
         try:
-            return module.run(ctx), []
+            findings, errors = module.run(ctx), []
         except Exception as exc:  # module crashes become findings
             message = f"{module.name}: {exc}"
             finding = Finding(
@@ -33,17 +34,38 @@ class Engine:
                 title="module error",
                 evidence=message,
             )
-            return [finding], [message]
+            findings, errors = [finding], [message]
+        return findings, errors, int((time.monotonic() - started) * 1000)
 
-    def run(self, modules: list[Module], ctx, progress=None, workers: int = 1) -> RunResult:
+    def run(
+        self,
+        modules: list[Module],
+        ctx,
+        progress=None,
+        workers: int = 1,
+        log=None,
+    ) -> RunResult:
         started = time.monotonic()
         result = RunResult(target=ctx.target)
         total = len(modules)
-        outcomes: list[tuple[list[Finding], list[str]] | None] = [None] * total
+        outcomes: list[tuple[list[Finding], list[str], int] | None] = [None] * total
+
+        def note(message: str) -> None:
+            if log is not None:
+                log(message)
+
+        note(f"start: {total} modules, workers={workers}, target={ctx.target}")
+        for module in modules:
+            note(f"queue: {module.name}")
 
         def record(index: int, module: Module, done: int) -> None:
             if progress is not None:
                 progress(done, total, module)
+            findings, errors, elapsed = outcomes[index]
+            status = f"{len(findings)} findings"
+            if errors:
+                status += f", {len(errors)} error"
+            note(f"done: {module.name} ({status}, {elapsed}ms)")
 
         if workers <= 1 or total <= 1:
             for index, module in enumerate(modules):
@@ -66,8 +88,9 @@ class Engine:
         for outcome in outcomes:
             if outcome is None:
                 continue
-            findings, errors = outcome
+            findings, errors, _ = outcome
             result.findings.extend(findings)
             result.errors.extend(errors)
         result.duration_ms = int((time.monotonic() - started) * 1000)
+        note(f"finish: {len(result.findings)} findings, {result.duration_ms}ms total")
         return result

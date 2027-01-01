@@ -46,13 +46,24 @@ def _progress(done: int, total: int, module) -> None:
         print(file=sys.stderr)
 
 
+def _verbose(message: str) -> None:
+    print(f"[*] {message}", file=sys.stderr, flush=True)
+
+
 def _cmd_run(args: argparse.Namespace) -> int:
     ctx = RunContext(target=args.target)
     if args.module:
         modules = [REGISTRY.get(args.module)]
     else:
         modules = REGISTRY.all()
-    result = Engine().run(modules, ctx, progress=_progress, workers=args.workers)
+    verbose = getattr(args, "verbose", False)
+    result = Engine().run(
+        modules,
+        ctx,
+        progress=None if verbose else _progress,
+        workers=args.workers,
+        log=_verbose if verbose else None,
+    )
     if args.format == "json":
         output = to_json(result)
     elif args.format == "markdown":
@@ -71,13 +82,17 @@ def main(argv: list[str] | None = None) -> int:
     load_dotenv()
     _load_builtins()
     print_banner()
-    parser = argparse.ArgumentParser(prog="ohitsvuln", description="OhItsVuln framework")
+    verbose = argparse.ArgumentParser(add_help=False)
+    verbose.add_argument(
+        "-v", "--verbose", action="store_true", default=argparse.SUPPRESS, help="show what runs behind the scenes"
+    )
+    parser = argparse.ArgumentParser(prog="ohitsvuln", description="OhItsVuln framework", parents=[verbose])
     parser.add_argument("--version", action="version", version=f"OhItsVuln {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("modules", help="list registered modules").set_defaults(func=_cmd_modules)
+    sub.add_parser("modules", help="list registered modules", parents=[verbose]).set_defaults(func=_cmd_modules)
 
-    run = sub.add_parser("run", help="run a module against a target")
+    run = sub.add_parser("run", help="run a module against a target", parents=[verbose])
     run.add_argument("target", help="target URL or host")
     run.add_argument("--module", help="module to run (omit to run all modules)")
     run.add_argument("--format", choices=["simple", "json", "markdown"], default="simple")

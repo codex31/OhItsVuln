@@ -5,6 +5,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follo
 
 ## [Unreleased]
 
+## [0.9.0] - 2027-01-01
+
+### Added
+- `-v` / `--verbose` (before or after the subcommand): logs module queue, per-module completion with finding count and elapsed time, and total duration to stderr; replaces the progress bar.
+
 ## [0.8.2] - 2026-12-30
 
 ### Changed
