@@ -14,10 +14,10 @@ import json
 import re
 import socket
 import urllib.error
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 from ohitsvuln.core.finding import Finding, Severity
+from ohitsvuln.core.http import fetch, read_body
 from ohitsvuln.core.module import Module
 from ohitsvuln.core.registry import REGISTRY
 
@@ -55,9 +55,10 @@ MAX_RESOLVE = 150
 
 
 def _fetch(url: str) -> str:
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 OhItsVuln/1.0"})
-    with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
-        return response.read().decode("utf-8", errors="replace")
+    # passive-DNS sources are public HTTPS endpoints; the shared transport
+    # enforces the body cap and consistent timeout.
+    with fetch(url, timeout=TIMEOUT) as response:
+        return read_body(response).decode("utf-8", errors="replace")
 
 
 def _hackertarget(host: str) -> set[str]:
