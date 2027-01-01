@@ -4,6 +4,10 @@ All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+## [0.10.2] - 2027-01-01
+### Changed
+- `recon.http_headers`: per-header risk-based severity (CSP/XFO MEDIUM, HSTS/X-Content-Type-Options/Referrer-Policy LOW on HTTPS); HSTS-only headers missing on plain HTTP downgraded to INFO; HEAD failure falls back to GET on 405/501.
+- `recon.http_methods`: findings now distinguish supported/allowed/risky per method; TRACE gets LOW severity only when the response echoes the request (XST), otherwise INFO; risky methods (TRACE/PUT/DELETE/PATCH) flagged with their risk profile.
 ## [0.10.1] - 2027-01-01
 ### Changed
 - `recon.passive_dns`: findings reframed from "possible origin ip" (conclusive) to "potential origin exposure" with confidence (low = single subdomain, high = corroborated by multiple subdomains) and evidence naming the source subdomains; non-Cloudflare IPs are presented as leads, not proof of origin.

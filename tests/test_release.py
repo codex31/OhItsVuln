@@ -42,5 +42,10 @@ def test_http_headers_flags_missing():
         server.shutdown()
         server.server_close()
     assert findings
-    assert all(f.severity is Severity.INFO for f in findings)
     assert any(f.title.startswith("missing security header:") for f in findings)
+    # plain HTTP target: HSTS missing is INFO, CSP/XFO carry context-aware risk
+    severities = {f.title.split(":")[1].strip(): f.severity for f in findings if f.title.startswith("missing security header:")}
+    assert severities["content-security-policy"] is Severity.MEDIUM
+    assert severities["x-frame-options"] is Severity.MEDIUM
+    assert severities["strict-transport-security"] is Severity.INFO  # plain HTTP
+    assert any(f.data.get("https") is False for f in findings)
