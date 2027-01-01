@@ -25,15 +25,15 @@ def load_dotenv(path: str | Path = ".env") -> None:
             os.environ.setdefault(key, value)
 
 
+def clamp_workers(workers: int) -> int:
+    """Bound worker count to a sane maximum so a scan cannot exhaust the host."""
+    return max(1, min(workers, MAX_WORKERS))
+
+
 def default_workers() -> int:
     """Workers from OHITSVULN_WORKERS / .env, falling back to 3."""
     try:
         value = int(os.environ.get("OHITSVULN_WORKERS", DEFAULT_WORKERS))
     except ValueError:
         return DEFAULT_WORKERS
-    return value if value > 0 else DEFAULT_WORKERS
-
-
-def clamp_workers(workers: int) -> int:
-    """Bound worker count to a sane maximum so a scan cannot exhaust the host."""
-    return max(1, min(workers, MAX_WORKERS))
+    return clamp_workers(value)

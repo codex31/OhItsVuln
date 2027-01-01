@@ -18,6 +18,11 @@ def test_default_workers_reads_env(monkeypatch):
     assert default_workers() == 8
     monkeypatch.setenv("OHITSVULN_WORKERS", "nope")
     assert default_workers() == 3
+    # absurd env values are clamped through clamp_workers
+    monkeypatch.setenv("OHITSVULN_WORKERS", "99999")
+    assert default_workers() == MAX_WORKERS
+    monkeypatch.setenv("OHITSVULN_WORKERS", "0")
+    assert default_workers() == 1
 
 
 def test_load_dotenv_sets_only_missing(monkeypatch, tmp_path):

@@ -4,6 +4,9 @@ All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+## [0.10.7] - 2027-01-01
+### Changed
+- `default_workers()` now routes through `clamp_workers()`: env `OHITSVULN_WORKERS` values (e.g. 99999) are clamped to `MAX_WORKERS`, same source as CLI/engine.
 ## [0.10.6] - 2027-01-01
 ### Added
 - CORE-03: worker count clamped to `MAX_WORKERS` (64) in `Engine.run` and via `clamp_workers()` in config; absurd `--workers` values no longer spawn unbounded threads.
