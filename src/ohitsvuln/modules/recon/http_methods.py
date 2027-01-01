@@ -6,9 +6,9 @@ Reference: ired.team cheatsheet "Banner Grabbing" (curl -vX target).
 from __future__ import annotations
 
 import urllib.error
-import urllib.request
 
 from ohitsvuln.core.finding import Finding, Severity
+from ohitsvuln.core.http import fetch
 from ohitsvuln.core.module import Module
 from ohitsvuln.core.registry import REGISTRY
 
@@ -23,15 +23,14 @@ class HttpMethods(Module):
     def run(self, ctx) -> list[Finding]:
         findings: list[Finding] = []
         for method in PROBE_METHODS:
-            request = urllib.request.Request(ctx.target, method=method)
             try:
-                with urllib.request.urlopen(request, timeout=10) as response:
+                with fetch(ctx.target, method=method) as response:
                     status = response.status
                     allow = response.headers.get("Allow", "")
             except urllib.error.HTTPError as exc:
                 status = exc.code
                 allow = exc.headers.get("Allow", "")
-            except (urllib.error.URLError, OSError) as exc:
+            except (urllib.error.URLError, OSError, ValueError) as exc:
                 findings.append(Finding(self.name, ctx.target, Severity.INFO, f"{method} probe failed", str(exc)))
                 continue
             evidence = f"status={status}"

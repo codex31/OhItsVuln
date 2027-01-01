@@ -6,10 +6,10 @@ Reference: ired.team cheatsheet "HTTP Brute-Force & Vulnerability Scanning".
 from __future__ import annotations
 
 import urllib.error
-import urllib.request
 from urllib.parse import urljoin
 
 from ohitsvuln.core.finding import Finding, Severity
+from ohitsvuln.core.http import fetch, read_body
 from ohitsvuln.core.module import Module
 from ohitsvuln.core.registry import REGISTRY
 
@@ -22,9 +22,9 @@ class Robots(Module):
     def run(self, ctx) -> list[Finding]:
         url = urljoin(ctx.target if ctx.target.endswith("/") else ctx.target + "/", "robots.txt")
         try:
-            with urllib.request.urlopen(url, timeout=10) as response:
-                body = response.read().decode("utf-8", "replace")
-        except (urllib.error.URLError, OSError) as exc:
+            with fetch(url) as response:
+                body = read_body(response).decode("utf-8", "replace")
+        except (urllib.error.URLError, OSError, ValueError) as exc:
             return [
                 Finding(
                     module=self.name,

@@ -3,6 +3,7 @@ from __future__ import annotations
 import urllib.request
 
 from ohitsvuln.core.finding import Finding, Severity
+from ohitsvuln.core.http import fetch
 from ohitsvuln.core.module import Module
 from ohitsvuln.core.registry import REGISTRY
 
@@ -22,8 +23,7 @@ class HttpHeaders(Module):
 
     def run(self, ctx) -> list[Finding]:
         host = ctx.host
-        request = urllib.request.Request(ctx.target, method="HEAD")
-        with urllib.request.urlopen(request, timeout=10) as response:
+        with fetch(ctx.target, method="HEAD") as response:
             headers = {k.lower(): v for k, v in response.headers.items()}
         missing = [h for h in SECURITY_HEADERS if h not in headers]
         findings = [

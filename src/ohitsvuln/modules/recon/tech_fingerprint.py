@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import re
 import urllib.error
-import urllib.request
 
 from ohitsvuln.core.finding import Finding, Severity
+from ohitsvuln.core.http import fetch, read_body
 from ohitsvuln.core.module import Module
 from ohitsvuln.core.registry import REGISTRY
 
@@ -31,10 +31,10 @@ class TechFingerprint(Module):
     def run(self, ctx) -> list[Finding]:
         findings: list[Finding] = []
         try:
-            with urllib.request.urlopen(ctx.target, timeout=10) as response:
+            with fetch(ctx.target) as response:
                 headers = {k.lower(): v for k, v in response.headers.items()}
-                body = response.read(65536).decode("utf-8", "replace")
-        except (urllib.error.URLError, OSError) as exc:
+                body = read_body(response).decode("utf-8", "replace")
+        except (urllib.error.URLError, OSError, ValueError) as exc:
             return [Finding(self.name, ctx.target, Severity.INFO, "fingerprint fetch failed", str(exc))]
 
         if "server" in headers:

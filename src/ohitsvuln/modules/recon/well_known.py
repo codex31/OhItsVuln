@@ -6,10 +6,10 @@ Reference: ired.team cheatsheet "HTTP Brute-Force & Vulnerability Scanning".
 from __future__ import annotations
 
 import urllib.error
-import urllib.request
 from urllib.parse import urljoin
 
 from ohitsvuln.core.finding import Finding, Severity
+from ohitsvuln.core.http import fetch, read_body
 from ohitsvuln.core.module import Module
 from ohitsvuln.core.registry import REGISTRY
 
@@ -27,14 +27,14 @@ class WellKnown(Module):
         for path in CANDIDATES:
             url = urljoin(base, path.lstrip("/"))
             try:
-                with urllib.request.urlopen(url, timeout=10) as response:
-                    body = response.read(4096).decode("utf-8", "replace")
+                with fetch(url) as response:
+                    body = read_body(response).decode("utf-8", "replace")
             except urllib.error.HTTPError as exc:
                 if exc.code == 404:
                     continue
                 findings.append(Finding(self.name, ctx.target, Severity.INFO, f"{path} -> {exc.code}", url))
                 continue
-            except (urllib.error.URLError, OSError) as exc:
+            except (urllib.error.URLError, OSError, ValueError) as exc:
                 findings.append(Finding(self.name, ctx.target, Severity.INFO, f"{path} failed", str(exc)))
                 continue
             findings.append(

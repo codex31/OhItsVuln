@@ -4,7 +4,11 @@ All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
-
+## [0.10.0] - 2027-01-01
+### Added
+- `core/http.py`: shared HTTP transport for all recon modules - bounded manual redirects (default 5 hops, cross-host allowed), address policy (loopback/private/link-local/CGNAT/cloud-metadata ranges blocked on redirect hops; relaxed for the user-entered target), response body cap via `read_body` (1 MiB), consistent per-request timeout.
+### Changed
+- `recon.http_headers`, `recon.http_methods`, `recon.paths`, `recon.robots`, `recon.tech_fingerprint`, `recon.well_known` now use the shared transport instead of direct `urllib.request.urlopen()`.
 ## [0.9.0] - 2027-01-01
 
 ### Added

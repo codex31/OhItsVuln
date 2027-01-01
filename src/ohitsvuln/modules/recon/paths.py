@@ -6,10 +6,10 @@ Reference: ired.team cheatsheet "HTTP Brute-Force & Vulnerability Scanning".
 from __future__ import annotations
 
 import urllib.error
-import urllib.request
 from urllib.parse import urljoin
 
 from ohitsvuln.core.finding import Finding, Severity
+from ohitsvuln.core.http import fetch
 from ohitsvuln.core.module import Module
 from ohitsvuln.core.registry import REGISTRY
 
@@ -29,13 +29,12 @@ class Paths(Module):
         findings: list[Finding] = []
         for path in paths:
             url = urljoin(base, path)
-            request = urllib.request.Request(url, method="GET")
             try:
-                with urllib.request.urlopen(request, timeout=10) as response:
+                with fetch(url) as response:
                     status = response.status
             except urllib.error.HTTPError as exc:
                 status = exc.code
-            except (urllib.error.URLError, OSError) as exc:
+            except (urllib.error.URLError, OSError, ValueError) as exc:
                 findings.append(Finding(self.name, ctx.target, Severity.INFO, f"{path} probe failed", str(exc)))
                 continue
             if status in (200, 204, 301, 302, 403):
