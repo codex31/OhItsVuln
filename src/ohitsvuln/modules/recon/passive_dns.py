@@ -93,11 +93,16 @@ def _subdomain_center(host: str) -> set[str]:
 def _rapiddns(host: str) -> set[str]:
     """Scrape RapidDNS subdomain table (plain HTML, no key)."""
     body = _fetch(f"https://rapiddns.io/subdomain/{host}?full=1")
-    pattern = re.compile(r"<td>([a-z0-9.*-]+)" + re.escape(host) + r"</td>", re.I)
+    # The RapidDNS table renders each row as <td>name</td><td>host</td>, so
+    # the boundary rule (SEC-02) is applied to every captured name before
+    # it is joined with the parent host.
+    pattern = re.compile(r"<td>([a-z0-9.*-]+)</td>\s*<td>" + re.escape(host) + r"</td>", re.I)
     hosts: set[str] = set()
     for match in pattern.finditer(body):
-        name = (match.group(1) + host).lower()
-        if "*" not in name:
+        name = match.group(1).strip().lower().rstrip(".")
+        if "*" in name:
+            continue
+        if _is_subdomain(name, host):
             hosts.add(name)
     return hosts
 

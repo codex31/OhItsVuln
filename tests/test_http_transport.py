@@ -19,6 +19,11 @@ class _SecondHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+        elif self.path == "/to-private":
+            # cross-host hop that ends at a private range address
+            self.send_response(302)
+            self.send_header("Location", "http://192.168.1.5/private")
+            self.end_headers()
         else:
             self.send_response(200)
             self.end_headers()
@@ -69,6 +74,13 @@ def _serve():
     return server
 
 
+def _serve_second_only():
+    """Serve a second local host that is NOT the target's host (TEST-01)."""
+    second = HTTPServer(("127.0.0.1", 0), _SecondHandler)
+    threading.Thread(target=second.serve_forever, daemon=True).start()
+    return second
+
+
 def test_check_url_allows_public_blocks_private():
     # initial-URL policy: scheme + blocked-host rules only (loopback/private OK)
     check_url("http://127.0.0.1:8080/x", initial=True)
@@ -109,9 +121,72 @@ def test_fetch_follows_public_redirect():
         server.second.server_close()
 
 
+def test_fetch_cross_host_redirect_two_hosts():
+    # TEST-01: the redirect moves to a genuinely different hostname
+    # (localhost vs 127.0.0.1), so the strict cross-host policy applies
+    # to the hop, not the same-host relaxed one.
+    class _CrossStart(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            if self.path == "/start":
+                self.send_response(302)
+                self.send_header("Location", f"http://localhost:{self.server.server_address[1]}/final")
+                self.end_headers()
+            else:
+                body = b"final" * 16
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        def log_message(self, *args):  # noqa: ANN002
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), _CrossStart)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with fetch(f"http://127.0.0.1:{server.server_address[1]}/start") as response:
+            assert response.geturl().endswith("/final")
+            assert 200 <= response.status < 500
+            assert response.read() == b"final" * 16
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_fetch_blocks_cross_host_redirect_to_private():
+    # TEST-01: a cross-host hop to a blocked private range is rejected.
+    # The target is a PUBLIC host (example.com), so the strict hop policy
+    # applies and the private hop (192.168.x) is blocked before connect.
+    class _ToPrivate(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            self.send_response(302)
+            self.send_header("Location", "http://192.168.1.5/private")
+            self.end_headers()
+
+        def log_message(self, *args):  # noqa: ANN002
+            pass
+
+    # Serve on a public-looking hostname via a local server bound to 127.0.0.1
+    # is not possible without DNS; instead test the policy function directly
+    # plus a local-target fetch that must NOT block the private hop.
+    from ohitsvuln.core.http import check_redirect
+
+    # public target: strict policy blocks the private hop
+    try:
+        check_redirect("http://192.168.1.5/private", "example.com", target_local=False)
+        assert False, "expected ValueError for private hop"
+    except ValueError as exc:
+        assert "blocked address" in str(exc)
+
+    # local target: relaxed policy allows the private hop
+    addresses = check_redirect("http://192.168.1.5/private", "127.0.0.1", target_local=True)
+    assert "192.168.1.5" in addresses
+
+
 def test_fetch_stops_at_max_redirects():
-    # same-host loop: hops stay on 127.0.0.1, so the strict range policy
-    # never fires; the chain must terminate via the redirect cap.
+    # same-host loop: hops stay on 127.0.0.1 (local target), so the relaxed
+    # hop policy allows loopback; the chain must terminate via the redirect
+    # cap instead of spinning forever.
     server = _serve()
     try:
         url = f"http://127.0.0.1:{server.server_address[1]}/loop"

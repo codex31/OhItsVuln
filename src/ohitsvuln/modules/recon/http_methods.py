@@ -9,6 +9,7 @@ Distinguishes three things per method:
 """
 from __future__ import annotations
 import urllib.error
+import urllib.parse
 
 from ohitsvuln.core.finding import Finding, Severity
 from ohitsvuln.core.http import fetch
@@ -68,7 +69,14 @@ class HttpMethods(Module):
             severity = Severity.INFO
             if method == "TRACE" and supported and status < 400:
                 # A 2xx TRACE answer is only risky when it echoes the request.
-                if self._trace_echoes(body):
+                # Pass the headers this probe really sent so the comparison
+                # is against the actual request, not a guess (SEC-04).
+                sent = {
+                    "User-Agent": "OhItsVuln",
+                    "Accept": "*/*",
+                    "Host": urllib.parse.urlparse(ctx.target).hostname or "",
+                }
+                if self._trace_echoes(body, sent):
                     data["risk"] = "xst"
                     severity = Severity.LOW
                     evidence += " (echoed request: XST risk)"
@@ -85,28 +93,25 @@ class HttpMethods(Module):
         return findings
 
     @staticmethod
-    def _trace_echoes(body: bytes, request_line: str = "TRACE / HTTP/1.1") -> bool:
+    def _trace_echoes(body: bytes, sent_headers: dict[str, str] | None = None) -> bool:
         """True when the TRACE response reflects the actual request.
 
-        Compare the response body against the request line and the headers
-        this probe really sends (SEC-04): a generic 200 with a body is not
-        proof of echo. A reflection counts when the body contains the
-        request-line method+path or a header name/value we sent.
+        A reflection counts when the body contains the request line
+        (method + path) or the exact header name/value pairs this probe
+        really sent (SEC-04): a generic 200 with a body is not proof of
+        echo, and bare header names (e.g. "host:") can appear by chance.
         """
         lowered = body.lower()
-        request_lower = request_line.lower().encode()
-        # request line: e.g. "trace / HTTP/1.1"
-        if request_lower.split(b" ", 1)[0] + b" /" in lowered or request_lower in lowered:
+        request_line = b"trace / http/1.1"
+        # request-line method+path, e.g. "TRACE /" or "trace /"
+        if b"trace /" in lowered:
             return True
-        # sent headers reflected back
-        sent = (
-            b"user-agent:",
-            b"host:",
-            b"connection:",
-            b"accept:",
-            b"x-http-method-override",
-        )
-        return any(marker in lowered for marker in sent)
+        sent_headers = sent_headers or {"User-Agent": "OhItsVuln", "Accept": "*/*"}
+        for name, value in sent_headers.items():
+            pair = f"{name.lower()}: {value.lower()}".encode()
+            if pair in lowered:
+                return True
+        return False
 
 
 REGISTRY.register(HttpMethods())

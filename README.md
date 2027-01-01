@@ -1,6 +1,6 @@
 # OhItsVuln
 
-![version](https://img.shields.io/badge/version-0.11.1-blue)
+![version](https://img.shields.io/badge/version-0.11.2-blue)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![dependencies](https://img.shields.io/badge/dependencies-none-lightgrey)
 

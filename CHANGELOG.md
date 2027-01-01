@@ -4,6 +4,14 @@ All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+## [0.11.2] - 2027-01-01
+### Fixed
+- SEC-01: redirect hops no longer trust hostname equality. `check_redirect()` re-resolves each hop and range-checks every resolved address; a `target_local` flag decides relaxed (local-scan target) vs strict (public target) policy. `fetch()` pins the inspected IP via custom `HTTPConnection`/`HTTPSConnection` handlers (`make_opener`), closing the check/connect TOCTOU while HTTPS keeps `server_hostname` for SNI/cert validation.
+- SEC-02: `recon.passive_dns` `_rapiddns()` applies the domain-boundary rule (`_is_subdomain`) to every captured RapidDNS row; names that are not subdomains of the parent host are dropped instead of fabricated.
+- SEC-04: `recon.http_methods` `_trace_echoes()` compares the request line and the exact header name/value pairs the probe really sends (passed from `run()`), not generic header-name markers.
+- TEST-01: `test_fetch_cross_host_redirect_two_hosts` redirects to a genuinely different hostname (`localhost`); `test_fetch_blocks_cross_host_redirect_to_private` proves the strict-hop block via `check_redirect` on a public target; `test_fetch_stops_at_max_redirects` reflects the relaxed local-target hop policy.
+### Changed
+- `check_url()` returns the resolved address set so callers can pin the connection without a second resolve (TOCTOU-free handoff into `fetch()`).
 ## [0.11.1] - 2027-01-01
 ### Fixed
 - README: badge `runtime-deps-none` rendered "404: badge not found" (dash in label); replaced with `dependencies-none` (verified via shields.io aria-label).
