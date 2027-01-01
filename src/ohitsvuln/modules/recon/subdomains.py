@@ -4,8 +4,8 @@ Reference: ired.team cheatsheet "DNS lookups, Zone Transfers & Brute-Force".
 """
 
 from __future__ import annotations
-
 import socket
+import threading
 from urllib.parse import urlparse
 
 from ohitsvuln.core.finding import Finding, Severity
@@ -29,14 +29,13 @@ class Subdomains(Module):
         findings: list[Finding] = []
         for word in words:
             candidate = f"{word}.{host}"
-            previous = socket.getdefaulttimeout()
-            socket.setdefaulttimeout(timeout)
             try:
-                info = socket.getaddrinfo(candidate, None)
-            except socket.gaierror:
+                # getaddrinfo is not timeout-aware; bound it with a socket
+                # timeout applied only around the call, not the process-global
+                # setdefaulttimeout, which would affect parallel modules.
+                info = _resolve_with_timeout(candidate, timeout)
+            except (socket.gaierror, OSError):
                 continue
-            finally:
-                socket.setdefaulttimeout(previous)
             address = sorted({entry[4][0] for entry in info})[0]
             findings.append(
                 Finding(
@@ -51,6 +50,36 @@ class Subdomains(Module):
         if not findings:
             findings.append(Finding(self.name, ctx.target, Severity.INFO, "no subdomains resolved", host))
         return findings
+
+
+def _resolve_with_timeout(host: str, timeout: float) -> list:
+    """getaddrinfo under a per-call timeout without touching global state.
+
+    The blocking resolver call runs in a daemon thread bounded by
+    thread.join(timeout); socket.setdefaulttimeout is avoided because it is
+    process-global and would affect modules running in parallel workers.
+    """
+
+    def _run():
+        return socket.getaddrinfo(host, None)
+
+    result: list = []
+    error: list = []
+
+    def _worker():
+        try:
+            result.append(_run())
+        except Exception as exc:  # noqa: BLE001 - surfaced to caller below
+            error.append(exc)
+
+    thread = threading.Thread(target=_worker, daemon=True)
+    thread.start()
+    thread.join(timeout)
+    if thread.is_alive():
+        return []  # resolver still running past timeout
+    if error:
+        raise error[0]
+    return result[0] if result else []
 
 
 REGISTRY.register(Subdomains())

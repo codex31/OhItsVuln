@@ -4,6 +4,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field, replace
 
+from ohitsvuln.config import MAX_WORKERS
 from ohitsvuln.core.finding import Finding, Severity
 from ohitsvuln.core.module import Module
 from ohitsvuln.core.registry import REGISTRY, Registry
@@ -62,6 +63,7 @@ class Engine:
     ) -> RunResult:
         started = time.monotonic()
         result = RunResult(target=ctx.target)
+        workers = max(1, min(workers, MAX_WORKERS))
         total = len(modules)
         outcomes: list[tuple[list[Finding], list[str], int] | None] = [None] * total
 

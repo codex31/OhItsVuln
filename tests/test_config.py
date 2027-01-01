@@ -1,5 +1,12 @@
 from ohitsvuln.cli import _load_builtins
-from ohitsvuln.config import DEFAULT_WORKERS, default_workers
+from ohitsvuln.config import DEFAULT_WORKERS, MAX_WORKERS, clamp_workers, default_workers
+
+
+def test_clamp_workers_bounds_and_lower_bound():
+    assert clamp_workers(1000) == MAX_WORKERS
+    assert clamp_workers(8) == 8
+    assert clamp_workers(0) == 1
+    assert clamp_workers(-5) == 1
 
 _load_builtins()
 

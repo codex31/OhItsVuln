@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 DEFAULT_WORKERS = 3
+MAX_WORKERS = 64
 
 
 def load_dotenv(path: str | Path = ".env") -> None:
@@ -31,3 +32,8 @@ def default_workers() -> int:
     except ValueError:
         return DEFAULT_WORKERS
     return value if value > 0 else DEFAULT_WORKERS
+
+
+def clamp_workers(workers: int) -> int:
+    """Bound worker count to a sane maximum so a scan cannot exhaust the host."""
+    return max(1, min(workers, MAX_WORKERS))

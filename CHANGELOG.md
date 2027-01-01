@@ -4,6 +4,11 @@ All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+## [0.10.6] - 2027-01-01
+### Added
+- CORE-03: worker count clamped to `MAX_WORKERS` (64) in `Engine.run` and via `clamp_workers()` in config; absurd `--workers` values no longer spawn unbounded threads.
+### Changed
+- `recon.subdomains`: per-call DNS timeout via daemon thread + `thread.join(timeout)` replaces process-global `socket.setdefaulttimeout()`, which could affect modules running in parallel workers.
 ## [0.10.5] - 2027-01-01
 ### Changed
 - CORE-02: unknown `--module` names produce an informative CLI error on stderr (`unknown module: 'x' (available: ...)`) with exit code 2 instead of a raw KeyError traceback.

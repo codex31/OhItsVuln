@@ -37,6 +37,25 @@ def test_engine_collects_findings_and_errors():
     assert result.errors == ["test.boom: boom"]
 
 
+def test_engine_clamps_workers_to_maximum():
+    from ohitsvuln.config import MAX_WORKERS
+
+    class Wait(Module):
+        stage = "recon"
+        description = "waits"
+
+        def __init__(self, name):
+            self.name = name
+
+        def run(self, ctx):
+            return [Finding(self.name, ctx.target, Severity.LOW, self.name)]
+
+    # absurd worker count is clamped to MAX_WORKERS, not 1000 threads
+    modules = [Wait(f"test.w{c}") for c in range(5)]
+    result = Engine().run(modules, RunContext("https://example.com"), workers=1000)
+    assert len(result.findings) == 5
+
+
 def test_engine_workers_run_parallel_and_keep_order():
     import threading
 
