@@ -1,9 +1,9 @@
 # OhItsVuln
 
-![version](https://img.shields.io/badge/version-0.11.0-blue)
+![version](https://img.shields.io/badge/version-0.11.1-blue)
 ![python](https://img.shields.io/badge/python-3.11%2B-blue)
-![semver](https://img.shields.io/badge/semver-2.0.0-green)
-![dependencies](https://img.shields.io/badge/runtime-deps-none-lightgrey)
+![dependencies](https://img.shields.io/badge/dependencies-none-lightgrey)
+
 Offensive security automation framework. Requires Python 3.11+ (stdlib-only runtime; `pip install` uses setuptools as the build backend).
 
 ## Layout
@@ -33,7 +33,13 @@ ohitsvuln run http://127.0.0.1:8080 --workers 8           # parallel modules
 ```
 
 Workers default to 3; override with `--workers N` or `OHITSVULN_WORKERS=N` in `.env`.
-Pass `-v` to trace execution on stderr (`start`, `queue`, `done`, `finish`).
+
+## Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `OHITSVULN_WORKERS` | 3 | parallel module workers (clamped 1-64) |
+| `-v` / `--verbose` | off | execution trace on stderr (`start`, `queue`, `done`, `finish`) |
 
 ## Tests
 

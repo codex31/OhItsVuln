@@ -4,6 +4,11 @@ All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+## [0.11.1] - 2027-01-01
+### Fixed
+- README: badge `runtime-deps-none` rendered "404: badge not found" (dash in label); replaced with `dependencies-none` (verified via shields.io aria-label).
+### Changed
+- README layout tidied: badge block separated from description; new `Configuration` section (workers, verbose) replaces duplicated prose.
 ## [0.11.0] - 2027-01-01
 ### Added
 - SEC-01: `check_redirect()` in `core/http.py` policy-checks every redirect hop and re-resolves the hop hostname against its applicable range policy (same-host relaxed, cross-host strict), so DNS rebinding between check and connect is caught by address inspection, not hostname equality.
