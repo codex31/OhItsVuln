@@ -157,6 +157,20 @@ def test_subdomains_returns_findings_without_network():
     assert findings[0].title == "no subdomains resolved"
 
 
+def test_subdomains_survives_slow_resolver(monkeypatch):
+    from ohitsvuln.modules.recon import subdomains as sd
+
+    # slow resolver: every lookup blocks past the per-call timeout
+    monkeypatch.setattr(
+        sd, "_resolve_with_timeout", lambda host, timeout: (
+            __import__("time").sleep(timeout * 2) or []
+        )
+    )
+    findings = sd.Subdomains().run(_ctx("http://example.com", words="www,mail", timeout=1))
+    # slow resolution must be skipped without raising IndexError
+    assert findings[0].title == "no subdomains resolved"
+
+
 def test_passive_dns_flags_non_cloudflare_origin(monkeypatch):
     from ohitsvuln.modules.recon import passive_dns as pd
     monkeypatch.setattr(pd, "_hackertarget", lambda host: {"b.example.com"})

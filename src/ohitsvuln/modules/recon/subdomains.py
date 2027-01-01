@@ -36,6 +36,8 @@ class Subdomains(Module):
                 info = _resolve_with_timeout(candidate, timeout)
             except (socket.gaierror, OSError):
                 continue
+            if not info:
+                continue  # timeout or empty resolution: skip, not an error
             address = sorted({entry[4][0] for entry in info})[0]
             findings.append(
                 Finding(
