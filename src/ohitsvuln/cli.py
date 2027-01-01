@@ -53,7 +53,11 @@ def _verbose(message: str) -> None:
 def _cmd_run(args: argparse.Namespace) -> int:
     ctx = RunContext(target=args.target)
     if args.module:
-        modules = [REGISTRY.get(args.module)]
+        try:
+            modules = [REGISTRY.get(args.module)]
+        except KeyError as exc:
+            print(f"error: {exc.args[0]}", file=sys.stderr)
+            return 2
     else:
         modules = REGISTRY.all()
     verbose = getattr(args, "verbose", False)

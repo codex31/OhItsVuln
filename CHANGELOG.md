@@ -4,6 +4,10 @@ All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+## [0.10.5] - 2027-01-01
+### Changed
+- CORE-02: unknown `--module` names produce an informative CLI error on stderr (`unknown module: 'x' (available: ...)`) with exit code 2 instead of a raw KeyError traceback.
+- CORE-01 hardening: `Engine._run_module` passes each module a shallow copy of `ctx.options` via `dataclasses.replace`, so per-module mutations cannot race across workers.
 ## [0.10.4] - 2027-01-01
 ### Added
 - Concurrency contract for shared `RunContext`: modules treat it as read-only during parallel worker execution; per-module state belongs on the module instance. Documented on `RunContext` and `Engine`.

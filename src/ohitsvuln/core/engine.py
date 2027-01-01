@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from ohitsvuln.core.finding import Finding, Severity
 from ohitsvuln.core.module import Module
@@ -30,7 +30,14 @@ class Engine:
         self.registry = registry or REGISTRY
 
     def _run_module(self, module: Module, ctx) -> tuple[list[Finding], list[str], int]:
+        """Run one module against a per-module copy of the shared context.
+
+        The options dict is copied per module so a module mutating its own
+        copy cannot race with other workers; the rest of the context is
+        read-only per the ``RunContext`` contract.
+        """
         started = time.monotonic()
+        ctx = replace(ctx, options=dict(ctx.options))
         try:
             findings, errors = module.run(ctx), []
         except Exception as exc:  # module crashes become findings

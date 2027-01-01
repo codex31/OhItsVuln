@@ -8,6 +8,13 @@ def test_modules_lists_builtin(capsys):
     assert "recon.http_headers" in capsys.readouterr().out
 
 
+def test_run_unknown_module_is_informative_error(capsys):
+    code = main(["run", "http://127.0.0.1:9", "--module", "recon.nothing"])
+    assert code == 2
+    captured = capsys.readouterr()
+    assert "unknown module: 'recon.nothing'" in captured.err
+
+
 def test_run_without_module_runs_all(monkeypatch):
     import ohitsvuln.cli as cli
     from ohitsvuln.core.module import Module

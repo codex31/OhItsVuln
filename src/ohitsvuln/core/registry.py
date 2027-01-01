@@ -14,7 +14,10 @@ class Registry:
         return module
 
     def get(self, name: str) -> Module:
-        return self._modules[name]
+        try:
+            return self._modules[name]
+        except KeyError:
+            raise KeyError(f"unknown module: {name!r} (available: {', '.join(self.names())})") from None
 
     def all(self) -> list[Module]:
         return sorted(self._modules.values(), key=lambda m: (m.stage, m.name))
