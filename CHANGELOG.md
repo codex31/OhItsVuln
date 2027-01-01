@@ -4,6 +4,9 @@ All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+## [0.10.3] - 2027-01-01
+### Fixed
+- `recon.http_methods`: TRACE echo detection checks for reflected request-line/headers (`trace /`, `trace http`, `host:`, `user-agent:`, `x-http-method-override`) instead of any non-empty body - a generic 200 response is no longer flagged as XST risk.
 ## [0.10.2] - 2027-01-01
 ### Changed
 - `recon.http_headers`: per-header risk-based severity (CSP/XFO MEDIUM, HSTS/X-Content-Type-Options/Referrer-Policy LOW on HTTPS); HSTS-only headers missing on plain HTTP downgraded to INFO; HEAD failure falls back to GET on 405/501.
