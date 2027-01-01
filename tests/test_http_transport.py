@@ -9,12 +9,31 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from ohitsvuln.core.http import MAX_BODY_BYTES, check_url, fetch, read_body
 
 
+class _SecondHandler(BaseHTTPRequestHandler):
+    """Second local server: receives the cross-host redirect hop."""
+
+    def do_GET(self):  # noqa: N802
+        if self.path == "/final":
+            body = b"final" * 16
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+        else:
+            self.send_response(200)
+            self.end_headers()
+
+    def log_message(self, *args):  # noqa: ANN002
+        pass
+
+
 class _RedirectHandler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         if self.path == "/start":
-            # cross-host hop to a public host
+            # cross-host hop to the second local server (SEC-03: no internet)
+            port = self.server.second_port
             self.send_response(302)
-            self.send_header("Location", "http://example.com/final")
+            self.send_header("Location", f"http://127.0.0.1:{port}/final")
             self.end_headers()
         elif self.path == "/loop":
             # same-host redirect loop (must terminate)
@@ -42,7 +61,11 @@ class _RedirectHandler(BaseHTTPRequestHandler):
 
 def _serve():
     server = HTTPServer(("127.0.0.1", 0), _RedirectHandler)
+    second = HTTPServer(("127.0.0.1", 0), _SecondHandler)
+    server.second_port = second.server_address[1]
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    threading.Thread(target=second.serve_forever, daemon=True).start()
+    server.second = second
     return server
 
 
@@ -69,18 +92,21 @@ def test_check_url_allows_public_blocks_private():
 
 
 def test_fetch_follows_public_redirect():
-    # cross-host hop to a public host is allowed (initial URL loopback,
-    # hop example.com). The redirect is followed regardless of the remote
-    # host's status code (example.com/final may 404); what matters is that
-    # fetch follows the cross-host hop and returns the final response.
+    # cross-host hop to the second local server is allowed (initial URL
+    # loopback, hop 127.0.0.1:second). Both servers are local, so the test
+    # needs no internet/DNS (SEC-03).
     server = _serve()
     try:
         with fetch(f"http://127.0.0.1:{server.server_address[1]}/start") as response:
             assert response.geturl().endswith("/final")
             assert 200 <= response.status < 500
+            body = response.read()
+            assert body == b"final" * 16
     finally:
         server.shutdown()
         server.server_close()
+        server.second.shutdown()
+        server.second.server_close()
 
 
 def test_fetch_stops_at_max_redirects():

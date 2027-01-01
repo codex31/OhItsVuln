@@ -61,13 +61,25 @@ def _fetch(url: str) -> str:
         return read_body(response).decode("utf-8", errors="replace")
 
 
+def _is_subdomain(name: str, host: str) -> bool:
+    """True when `name` is `host` or a subdomain of it (SEC-02).
+
+    Matches the domain-boundary rule: `example.com` is a subdomain of
+    `example.com`'s parent only via `name == host or name.endswith("." + host)`.
+    Names are normalized: lowercased, stripped of trailing dots.
+    """
+    name = name.strip().lower().rstrip(".")
+    host = host.strip().lower().rstrip(".")
+    return name == host or name.endswith("." + host)
+
+
 def _hackertarget(host: str) -> set[str]:
     body = _fetch(f"https://api.hackertarget.com/hostsearch/?q={host}")
     hosts: set[str] = set()
     for line in body.splitlines():
         name = line.split(",", 1)[0].strip()
-        if name.endswith(host):
-            hosts.add(name)
+        if _is_subdomain(name, host):
+            hosts.add(name.lower().rstrip("."))
     return hosts
 
 
@@ -75,7 +87,7 @@ def _subdomain_center(host: str) -> set[str]:
     """subdomain.center JSON list of known names. Often returns 5k+ junk entries."""
     body = _fetch(f"https://api.subdomain.center/?domain={host}")
     data = json.loads(body)
-    return {name.strip().lower() for name in data if name.strip().lower().endswith(host)}
+    return {n.strip().lower().rstrip(".") for n in data if _is_subdomain(n, host)}
 
 
 def _rapiddns(host: str) -> set[str]:

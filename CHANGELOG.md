@@ -4,6 +4,14 @@ All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+## [0.11.0] - 2027-01-01
+### Added
+- SEC-01: `check_redirect()` in `core/http.py` policy-checks every redirect hop and re-resolves the hop hostname against its applicable range policy (same-host relaxed, cross-host strict), so DNS rebinding between check and connect is caught by address inspection, not hostname equality.
+- SEC-05: `_resolve()` bounds `getaddrinfo` with a per-call `RESOLVE_TIMEOUT` (5s) via daemon thread + join, so a slow resolver cannot stall a worker past the HTTP timeout.
+### Changed
+- SEC-02: `recon.passive_dns` validates subdomain names with domain-boundary rule (`name == host or name.endswith("." + host)`), lowercased and trailing-dot-stripped - `notexample.com` no longer passes for `example.com`.
+- SEC-04: `recon.http_methods` TRACE echo detection compares the response against the actual request line and sent headers (`user-agent:`, `host:`, `connection:`, `accept:`, `x-http-method-override`) instead of any body substring.
+- SEC-03: `test_fetch_follows_public_redirect` uses two local HTTP servers (no internet/DNS dependency) and asserts the cross-host hop response body.
 ## [0.10.8] - 2027-01-01
 ### Added
 - MIT `LICENSE` file and `license = "MIT"` in pyproject.

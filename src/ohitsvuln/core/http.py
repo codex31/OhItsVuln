@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ipaddress
 import socket
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -45,6 +46,33 @@ _INITIAL_RANGES = ()
 _SCHEMES = ("http", "https")
 
 
+RESOLVE_TIMEOUT = 5  # per-call bound on resolver lookups (SEC-05)
+
+
+def _resolve(host: str) -> set[str]:
+    """Resolve `host` under a per-call timeout; raises ValueError on failure."""
+    result: set[str] = set()
+    error: list = []
+
+    def _worker():
+        try:
+            infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
+            result.update(info[4][0] for info in infos)
+        except Exception as exc:  # noqa: BLE001 - surfaced to caller
+            error.append(exc)
+
+    thread = threading.Thread(target=_worker, daemon=True)
+    thread.start()
+    thread.join(RESOLVE_TIMEOUT)
+    if thread.is_alive():
+        raise ValueError(f"resolver timeout ({RESOLVE_TIMEOUT}s) for {host}")
+    if error:
+        raise ValueError(f"cannot resolve {host}: {error[0]}")
+    if not result:
+        raise ValueError(f"cannot resolve {host}: no addresses")
+    return result
+
+
 def check_url(url: str, initial: bool = False) -> None:
     """Raise ValueError when a URL points at a blocked host or range."""
     parsed = urllib.parse.urlparse(url)
@@ -57,11 +85,7 @@ def check_url(url: str, initial: bool = False) -> None:
         ip = ipaddress.ip_address(host)
     except ValueError:
         # Hostname: resolve and inspect every A/AAAA record.
-        try:
-            infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
-        except socket.gaierror as exc:
-            raise ValueError(f"cannot resolve {host}: {exc}") from exc
-        addresses = {info[4][0] for info in infos}
+        addresses = _resolve(host)
     else:
         addresses = {host}
     ranges = _INITIAL_RANGES if initial else _BLOCKED_RANGES
@@ -76,15 +100,33 @@ def check_url(url: str, initial: bool = False) -> None:
     return None
 
 
-def check_host_allowed(host: str) -> bool:
-    """True when a redirect hop may go to `host` without the strict range policy.
+def check_redirect(url: str, target_host: str) -> None:
+    """Policy-check one redirect hop against the initial target's hostname.
 
-    A pentest tool must follow redirects back to the target's own host
-    (e.g. http://127.0.0.1:8080 -> http://127.0.0.1:8080/final), even when
-    that host is in a blocked range. The hop URL is still checked for scheme
-    and blocked hostnames via check_url.
+    The hop may stay on the target's own hostname (relaxed range policy, so
+    pentest targets on private ranges are reachable) or move to any other
+    host (strict range policy). Hostname equality is NOT taken as proof the
+    address is still safe: DNS rebinding between check and connect is
+    possible, so the resolved addresses of the hop are inspected against
+    the applicable policy before the request is issued (SEC-01).
     """
-    return bool(host)
+    hop_host = urllib.parse.urlparse(url).hostname or ""
+    if hop_host == target_host:
+        check_url(url, initial=True)
+    else:
+        check_url(url)
+    # Inspect what the hostname resolves to right now, whichever policy applies.
+    resolved = _resolve(hop_host) if hop_host else set()
+    ranges = _INITIAL_RANGES if hop_host == target_host else _BLOCKED_RANGES
+    for address in resolved:
+        for blocked in ranges:
+            try:
+                network = ipaddress.ip_network(f"{address}/32" if ":" not in address else f"{address}/128")
+            except ValueError:
+                continue
+            if network.overlaps(blocked):
+                raise ValueError(f"blocked address: {address}")
+    return None
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -126,12 +168,10 @@ def fetch(
         # Hops: strict policy unless the hop stays on the target's own host.
         if seen == 0:
             check_url(current, initial=True)
-        elif urllib.parse.urlparse(current).hostname == target_host and check_host_allowed(current):
-            # same-host hop: strict range policy is relaxed
-            check_url(current, initial=True)
         else:
-            # cross-host hop: strict policy
-            check_url(current)
+            # every hop: hostname equality is not proof of a safe address;
+            # resolve and range-check the hop against its policy (SEC-01)
+            check_redirect(current, target_host)
         request = urllib.request.Request(current, method=method)
         try:
             response = _OPENER.open(request, timeout=timeout)

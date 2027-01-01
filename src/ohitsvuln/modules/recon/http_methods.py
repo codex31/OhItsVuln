@@ -85,21 +85,28 @@ class HttpMethods(Module):
         return findings
 
     @staticmethod
-    def _trace_echoes(body: bytes) -> bool:
-        """True when the TRACE response reflects the request.
+    def _trace_echoes(body: bytes, request_line: str = "TRACE / HTTP/1.1") -> bool:
+        """True when the TRACE response reflects the actual request.
 
-        RFC 9110 requires TRACE to echo the request in the body. Look for the
-        request line or a request header that came back, not merely a
-        non-empty body - any 200 with a body would otherwise count.
+        Compare the response body against the request line and the headers
+        this probe really sends (SEC-04): a generic 200 with a body is not
+        proof of echo. A reflection counts when the body contains the
+        request-line method+path or a header name/value we sent.
         """
         lowered = body.lower()
-        return (
-            b"trace /" in lowered
-            or b"trace http" in lowered
-            or b"host:" in lowered
-            or b"user-agent:" in lowered
-            or b"x-http-method-override" in lowered
+        request_lower = request_line.lower().encode()
+        # request line: e.g. "trace / HTTP/1.1"
+        if request_lower.split(b" ", 1)[0] + b" /" in lowered or request_lower in lowered:
+            return True
+        # sent headers reflected back
+        sent = (
+            b"user-agent:",
+            b"host:",
+            b"connection:",
+            b"accept:",
+            b"x-http-method-override",
         )
+        return any(marker in lowered for marker in sent)
 
 
 REGISTRY.register(HttpMethods())
