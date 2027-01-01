@@ -4,6 +4,9 @@ All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+## [0.10.1] - 2027-01-01
+### Changed
+- `recon.passive_dns`: findings reframed from "possible origin ip" (conclusive) to "potential origin exposure" with confidence (low = single subdomain, high = corroborated by multiple subdomains) and evidence naming the source subdomains; non-Cloudflare IPs are presented as leads, not proof of origin.
 ## [0.10.0] - 2027-01-01
 ### Added
 - `core/http.py`: shared HTTP transport for all recon modules - bounded manual redirects (default 5 hops, cross-host allowed), address policy (loopback/private/link-local/CGNAT/cloud-metadata ranges blocked on redirect hops; relaxed for the user-entered target), response body cap via `read_body` (1 MiB), consistent per-request timeout.

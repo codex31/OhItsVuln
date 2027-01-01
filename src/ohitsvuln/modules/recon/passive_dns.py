@@ -149,7 +149,7 @@ class PassiveDns(Module):
             )
             return findings
 
-        origin_ips: set[str] = set()
+        exposures: dict[str, set[str]] = {}
         names = sorted(subdomains)
         if len(names) > MAX_RESOLVE:
             findings.append(
@@ -167,29 +167,36 @@ class PassiveDns(Module):
             for address in sorted(addresses):
                 if _is_cloudflare(address):
                     continue
-                origin_ips.add(address)
-                findings.append(
-                    Finding(
-                        module=self.name,
-                        target=ctx.target,
-                        severity=Severity.MEDIUM,
-                        title=f"possible origin ip: {address}",
-                        evidence=f"{name} -> {address}",
-                        data={"subdomain": name, "address": address},
-                    )
+                exposures.setdefault(address, set()).add(name)
+        # Non-Cloudflare IPs are *potential* origin exposure, not proof: a
+        # non-Cloudflare address can be another CDN, reverse proxy, load
+        # balancer or unrelated hosting. Each finding names the source
+        # subdomains and carries a confidence based on corroboration.
+        for address, source_names in sorted(exposures.items()):
+            confidence = "high" if len(source_names) > 1 else "low"
+            findings.append(
+                Finding(
+                    module=self.name,
+                    target=ctx.target,
+                    severity=Severity.MEDIUM,
+                    title=f"potential origin exposure: {address} (confidence {confidence})",
+                    evidence=f"seen on: {', '.join(sorted(source_names))}",
+                    data={
+                        "address": address,
+                        "subdomains": sorted(source_names),
+                        "confidence": confidence,
+                    },
                 )
-
-        if not origin_ips:
+            )
+        if not exposures:
             findings.append(
                 Finding(
                     module=self.name,
                     target=ctx.target,
                     severity=Severity.INFO,
-                    title="no non-cloudflare origin ip found",
+                    title="no non-cloudflare origin exposure found",
                     evidence=f"subdomains={len(subdomains)}",
                 )
             )
         return findings
-
-
 REGISTRY.register(PassiveDns())

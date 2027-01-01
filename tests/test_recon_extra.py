@@ -159,25 +159,39 @@ def test_subdomains_returns_findings_without_network():
 
 def test_passive_dns_flags_non_cloudflare_origin(monkeypatch):
     from ohitsvuln.modules.recon import passive_dns as pd
-
     monkeypatch.setattr(pd, "_hackertarget", lambda host: {"b.example.com"})
     monkeypatch.setattr(pd, "_subdomain_center", lambda host: {"a.example.com"})
     monkeypatch.setattr(pd, "_rapiddns", lambda host: set())
     monkeypatch.setattr(pd, "_resolve", lambda name: {"104.16.1.1"} if name.startswith("a.") else {"203.0.113.5"})
-
     findings = pd.PassiveDns().run(_ctx("https://example.com"))
     titles = [f.title for f in findings]
-    assert "possible origin ip: 203.0.113.5" in titles
+    # one address, one subdomain -> low confidence
+    assert "potential origin exposure: 203.0.113.5 (confidence low)" in titles
+    # Cloudflare IP is not reported as exposure
     assert not any("104.16.1.1" in t for t in titles)
+    # evidence names the source subdomain
+    exposure = next(f for f in findings if f.title.startswith("potential origin exposure"))
+    assert "b.example.com" in exposure.evidence
+    assert exposure.data["confidence"] == "low"
+    assert exposure.data["subdomains"] == ["b.example.com"]
+
+
+def test_passive_dns_high_confidence_when_multiple_subdomains(monkeypatch):
+    from ohitsvuln.modules.recon import passive_dns as pd
+    monkeypatch.setattr(pd, "_hackertarget", lambda host: {"b.example.com", "c.example.com"})
+    monkeypatch.setattr(pd, "_subdomain_center", lambda host: {"a.example.com"})
+    monkeypatch.setattr(pd, "_rapiddns", lambda host: set())
+    monkeypatch.setattr(pd, "_resolve", lambda name: {"104.16.1.1"} if name.startswith("a.") else {"203.0.113.5"})
+    findings = pd.PassiveDns().run(_ctx("https://example.com"))
+    titles = [f.title for f in findings]
+    assert "potential origin exposure: 203.0.113.5 (confidence high)" in titles
 
 
 def test_passive_dns_reports_all_cloudflare(monkeypatch):
     from ohitsvuln.modules.recon import passive_dns as pd
-
     monkeypatch.setattr(pd, "_hackertarget", lambda host: {"a.example.com"})
     monkeypatch.setattr(pd, "_subdomain_center", lambda host: set())
     monkeypatch.setattr(pd, "_rapiddns", lambda host: set())
     monkeypatch.setattr(pd, "_resolve", lambda name: {"104.16.1.1"})
-
     findings = pd.PassiveDns().run(_ctx("https://example.com"))
-    assert findings[-1].title == "no non-cloudflare origin ip found"
+    assert findings[-1].title == "no non-cloudflare origin exposure found"
