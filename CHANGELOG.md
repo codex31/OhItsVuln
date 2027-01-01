@@ -4,6 +4,11 @@ All notable changes to OhItsVuln are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+## [0.10.8] - 2027-01-01
+### Added
+- MIT `LICENSE` file and `license = "MIT"` in pyproject.
+### Changed
+- README: Python requirement aligned with pyproject (`>=3.11`, was misstated as 3.14); dependency badge clarified as runtime-only (build needs setuptools).
 ## [0.10.7] - 2027-01-01
 ### Changed
 - `default_workers()` now routes through `clamp_workers()`: env `OHITSVULN_WORKERS` values (e.g. 99999) are clamped to `MAX_WORKERS`, same source as CLI/engine.
